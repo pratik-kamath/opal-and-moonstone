@@ -80,7 +80,7 @@
     async start() {
       const hash = async (s) => new Uint8Array(await crypto.subtle.digest('SHA-256', enc.encode(s)));
       this.key = await crypto.subtle.importKey('raw', await hash('key:' + this.code), 'AES-GCM', false, ['encrypt', 'decrypt']);
-      const base = 'jasmine-jacaranda/' + [...(await hash('room:' + this.code))].slice(0, 16).map((b) => b.toString(16).padStart(2, '0')).join('');
+      const base = 'opal-moonstone/' + [...(await hash('room:' + this.code))].slice(0, 16).map((b) => b.toString(16).padStart(2, '0')).join('');
       this.docTopic = base + '/doc'; this.evTopic = base + '/ev';
       if (this.stopped) return;
       this.relays = RELAYS.map(({ url, keeps }) => new Relay(url, [this.docTopic, this.evTopic], (t, d) => this.receive(t, d, keeps), (up) => {

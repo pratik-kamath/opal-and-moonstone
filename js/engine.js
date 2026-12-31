@@ -1,8 +1,8 @@
 // Rules of the game. Pure functions, no DOM: used by the page and by the tests.
 (function (root) {
-  const COLORS = ['marigold', 'jasmine', 'jacaranda', 'lotus', 'gum'];
-  const NAMES = ['Marigold', 'Jasmine', 'Jacaranda', 'Lotus', 'Gum leaf', 'Rain'];
-  const RAIN = 5, WIN = 15, HAND = 10, MAX_SAVED = 3;
+  const COLORS = ['amber', 'moonstone', 'amethyst', 'garnet', 'jade'];
+  const NAMES = ['Amber', 'Moonstone', 'Amethyst', 'Garnet', 'Jade', 'Opal'];
+  const OPAL = 5, WIN = 15, HAND = 10, MAX_SAVED = 3;
 
   // Costs are written relative to the card's own colour, then rotated through all five.
   const PATTERNS = [
@@ -53,9 +53,9 @@
     CARDS[id].cost.forEach((n, c) => {
       const due = Math.max(0, n - b[c]);
       pay[c] = Math.min(due, p.tokens[c]);
-      pay[RAIN] += due - pay[c];
+      pay[OPAL] += due - pay[c];
     });
-    return pay[RAIN] <= p.tokens[RAIN] ? pay : null;
+    return pay[OPAL] <= p.tokens[OPAL] ? pay : null;
   }
   function shortfall(p, id) {
     const b = bonus(p);
@@ -64,13 +64,13 @@
 
   // null when the set of colours is legal, otherwise the reason it is not.
   function takeProblem(s, cs) {
-    if (!cs.length) return 'Choose some flowers first.';
-    if (cs.some((c) => !Number.isInteger(c) || c < 0 || c > 4)) return 'Rain only comes from saving a stamp.';
+    if (!cs.length) return 'Choose some gems first.';
+    if (cs.some((c) => !Number.isInteger(c) || c < 0 || c > 4)) return 'Opal only comes from saving a stamp.';
     if (cs.length === 2 && cs[0] === cs[1]) return s.bank[cs[0]] >= 4 ? null : 'Two of the same needs at least 4 in that pile.';
-    if (cs.length > 3 || new Set(cs).size !== cs.length) return 'Take 3 different flowers, or 2 of the same.';
+    if (cs.length > 3 || new Set(cs).size !== cs.length) return 'Take 3 different gems, or 2 of the same.';
     if (cs.some((c) => s.bank[c] < 1)) return 'That pile is empty.';
     const want = Math.min(3, s.bank.slice(0, 5).filter((n) => n > 0).length);
-    return cs.length < want ? `Take ${want} different flowers, or 2 of the same.` : null;
+    return cs.length < want ? `Take ${want} different gems, or 2 of the same.` : null;
   }
   const waitingBirds = (s, p) => { const b = bonus(p); return s.birds.filter((id) => BIRDS[id].need.every((n, c) => b[c] >= n)); };
 
@@ -118,7 +118,7 @@
 
     if (a.t === 'return') {
       need(s.phase === 'return', 'There is nothing to return.');
-      need(a.n.length === 6 && a.n.every((n, c) => Number.isInteger(n) && n >= 0 && n <= p.tokens[c]), 'You do not have those flowers.');
+      need(a.n.length === 6 && a.n.every((n, c) => Number.isInteger(n) && n >= 0 && n <= p.tokens[c]), 'You do not have those gems.');
       need(sum(p.tokens) - sum(a.n) === HAND, `Return until you hold ${HAND}.`);
       a.n.forEach((n, c) => { p.tokens[c] -= n; s.bank[c] += n; });
       s.last.returned = a.n;
@@ -169,7 +169,7 @@
         p.saved.push(s.decks[a.tier].shift());
         s.last.tier = a.tier;
       }
-      if (s.bank[RAIN]) { s.bank[RAIN]--; p.tokens[RAIN]++; s.last.rain = true; }
+      if (s.bank[OPAL]) { s.bank[OPAL]--; p.tokens[OPAL]++; s.last.opal = true; }
     } else if (a.t === 'pass') {
       need(!canMove(s), 'You still have a move.');
     } else need(false, 'Unknown move.');
@@ -187,7 +187,7 @@
       const birds = s.birds.reduce((n, x) => n + (BIRDS[x].need[k.color] > b[k.color] ? 1 : 0), 0);
       return k.pts * 2 + birds * 0.9 + 1.2 + rnd() * 0.4;
     };
-    const ranked = all.map((id) => ({ id, gap: Math.max(0, sum(shortfall(p, id)) - p.tokens[RAIN]), w: worth(id) }))
+    const ranked = all.map((id) => ({ id, gap: Math.max(0, sum(shortfall(p, id)) - p.tokens[OPAL]), w: worth(id) }))
       .sort((x, y) => y.w / (y.gap + 1.5) - x.w / (x.gap + 1.5));
     const goal = ranked[0], lack = goal ? shortfall(p, goal.id) : [0, 0, 0, 0, 0];
     if (s.phase === 'return') {
@@ -198,14 +198,14 @@
           const v = p.tokens[c] - n[c] > 0 ? p.tokens[c] - n[c] - (goal ? Math.max(0, CARDS[goal.id].cost[c] - b[c]) : 0) : -99;
           if (v > score) { score = v; best = c; }
         }
-        n[score === -99 ? RAIN : best]++;
+        n[score === -99 ? OPAL : best]++;
       }
       return { t: 'return', n };
     }
     const buys = ranked.filter((x) => x.gap === 0).sort((x, y) => y.w - x.w);
     if (buys.length) return { t: 'buy', id: buys[0].id };
     const open = [0, 1, 2, 3, 4].filter((c) => s.bank[c] > 0);
-    if (goal && shown.includes(goal.id) && CARDS[goal.id].pts >= 3 && p.saved.length < 2 && s.bank[RAIN] && goal.gap <= 3) return { t: 'save', id: goal.id };
+    if (goal && shown.includes(goal.id) && CARDS[goal.id].pts >= 3 && p.saved.length < 2 && s.bank[OPAL] && goal.gap <= 3) return { t: 'save', id: goal.id };
     if (open.length) {
       const two = open.find((c) => s.bank[c] >= 4 && lack[c] >= 2);
       if (two !== undefined && lack.filter((n) => n > 0).length === 1) return { t: 'take', c: [two, two] };
@@ -219,6 +219,6 @@
     return { t: 'pass' };
   }
 
-  const api = { COLORS, NAMES, RAIN, WIN, HAND, MAX_SAVED, CARDS, BIRDS, newGame, apply, bot, bonus, points, payment, shortfall, takeProblem, waitingBirds, canMove, sum };
+  const api = { COLORS, NAMES, OPAL, WIN, HAND, MAX_SAVED, CARDS, BIRDS, newGame, apply, bot, bonus, points, payment, shortfall, takeProblem, waitingBirds, canMove, sum };
   if (typeof module !== 'undefined') module.exports = api; else root.Game = api;
 })(this);

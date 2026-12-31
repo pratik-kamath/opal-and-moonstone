@@ -9,7 +9,7 @@ test('setup for two players', () => {
   assert.equal(s.birds.length, 3);
   assert.ok(s.rows.every((r) => r.length === 4));
 });
-test('taking flowers', () => {
+test('taking gems', () => {
   const s = fresh();
   assert.deepEqual(G.apply(s, 0, { t: 'take', c: [0, 1, 2] }).bank, [3, 3, 3, 4, 4, 5]);
   assert.equal(G.apply(s, 0, { t: 'take', c: [3, 3] }).players[0].tokens[3], 2);
@@ -19,7 +19,7 @@ test('taking flowers', () => {
   assert.throws(() => G.apply(s, 1, { t: 'take', c: [0, 3] }), /not your turn/);
   assert.throws(() => G.apply(s, 0, { t: 'pass' }));
 });
-test('saving gives rain, with a limit of three', () => {
+test('saving gives an opal, with a limit of three', () => {
   let s = fresh(); const id = s.rows[2][0], next = s.decks[2][0];
   s = G.apply(s, 0, { t: 'save', id });
   assert.deepEqual([s.players[0].saved, s.players[0].tokens[5], s.rows[2][0]], [[id], 1, next]);
@@ -27,7 +27,7 @@ test('saving gives rain, with a limit of three', () => {
   s = G.apply(s, 0, { t: 'save', tier: 1 }); assert.equal(s.players[0].tokens[5], 2);
   s.turn = 0; assert.throws(() => G.apply(s, 0, { t: 'save', tier: 1 }));
 });
-test('buying uses stamps, then flowers, then rain', () => {
+test('buying uses stamps, then gems, then opals', () => {
   const s = fresh(), k = G.CARDS.find((c) => c.cost.join() === '0,2,1,0,1');
   s.rows[0][0] = k.id; s.decks[0] = s.decks[0].filter((x) => x !== k.id);
   const helper = G.CARDS.find((c) => c.color === 1);

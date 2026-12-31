@@ -1,58 +1,59 @@
-// All pictures are drawn here as SVG: five flowers, rain, stamp scenes and ten birds.
+// All pictures are drawn here as SVG: six gems, stamp scenes and ten birds.
 (function (root) {
   const G = root.Game;
   const HUE = [
     { bg: '#F2A02B', deep: '#B4540A', pale: '#FBD48A', chip: '#C95F0C', ink: '#fff' },
-    { bg: '#EFE6C2', deep: '#8A7A3C', pale: '#FFFBEA', chip: '#FFFDF2', ink: '#1B2A4A' },
+    { bg: '#B9C6DD', deep: '#4A5F86', pale: '#E9EFF8', chip: '#FFFFFF', ink: '#1B2A4A' },
     { bg: '#9C86DB', deep: '#4B3596', pale: '#D3C7F5', chip: '#5F46B5', ink: '#fff' },
     { bg: '#F08CAE', deep: '#A52458', pale: '#FBCBDB', chip: '#D13C74', ink: '#fff' },
     { bg: '#6DB58D', deep: '#1E5F45', pale: '#BFE3CB', chip: '#23754F', ink: '#fff' },
     { bg: '#5AA6DC', deep: '#14507F', pale: '#BBDDF4', chip: '#1F74B5', ink: '#fff' },
   ];
-  const ring = (n, f, off = 0) => Array.from({ length: n }, (_, i) => f(off + i * 360 / n)).join('');
-  const petal = (d, fill, a, extra = '') => `<path d="${d}" fill="${fill}" transform="rotate(${a.toFixed(1)})" ${extra}/>`;
-
-  // Each flower is centred on 0,0 and about 50 units in radius.
-  const FLOWER = [
-    ring(13, (a) => petal('M0 0C-15 -22 -13 -47 0 -49C13 -47 15 -22 0 0Z', '#E56A10', a))
-      + ring(11, (a) => petal('M0 0C-12 -16 -11 -35 0 -37C11 -35 12 -16 0 0Z', '#F8891C', a), 12)
-      + ring(9, (a) => petal('M0 0C-9 -10 -8 -23 0 -25C8 -23 9 -10 0 0Z', '#FFB53A', a), 5) + '<circle r="7" fill="#B4540A"/>',
-    ring(5, (a) => petal('M0 0C-22 -14 -19 -48 0 -49C19 -48 22 -14 0 0Z', '#FFFFFF', a, 'stroke="#CFC48F" stroke-width="2"'))
-      + ring(5, (a) => petal('M0 -8L0 -30', 'none', a, 'stroke="#D9CF9F" stroke-width="2"')) + '<circle r="8" fill="#F0B429"/><circle r="3" fill="#B07A0C"/>',
-    '<path d="M-7 -48C-16 -26 -22 -10 -40 4C-46 12 -40 24 -28 22C-26 36 -12 40 0 32C12 40 26 36 28 22C40 24 46 12 40 4C22 -10 16 -26 7 -48Z" fill="#7459CF"/><path d="M-7 -48C-10 -34 -12 -22 -16 -12C-6 -4 6 -4 16 -12C12 -22 10 -34 7 -48Z" fill="#9C86EE"/><ellipse cy="13" rx="17" ry="11" fill="#3D2787"/><path d="M-6 20L-4 8M0 23L0 8M6 20L4 8" stroke="#FFE9A8" stroke-width="3" stroke-linecap="round"/><path d="M-9 -47L9 -47L4 -38L-4 -38Z" fill="#2E7A54"/>',
-    [-78, 78, -52, 52].map((a) => petal('M0 26C-17 8 -14 -26 0 -40C14 -26 17 8 0 26Z', '#E0528A', a, 'style="transform-origin:0 26px"')).join('')
-      + [-28, 28].map((a) => petal('M0 26C-19 6 -15 -32 0 -46C15 -32 19 6 0 26Z', '#F27FAB', a, 'style="transform-origin:0 26px"')).join('')
-      + '<path d="M0 28C-20 8 -15 -32 0 -46C15 -32 20 8 0 28Z" fill="#FFC2D6"/><path d="M-26 30Q0 42 26 30Q0 24 -26 30Z" fill="#2E7A54"/>',
-    '<path d="M-4 46C-46 30 -46 -14 -22 -46C-10 -16 -4 10 -4 46Z" fill="#2B8A5E"/><path d="M4 46C46 34 50 -8 34 -40C16 -16 4 10 4 46Z" fill="#46A878"/><path d="M-5 44C-20 20 -24 -10 -22 -40M5 44C14 18 26 -8 33 -34" stroke="#CDEBD6" stroke-width="2.5" fill="none"/>'
-      + `<g transform="translate(3 -4)">${ring(16, (a) => petal('M0 0L0 -19', 'none', a, 'stroke="#E8413C" stroke-width="3" stroke-linecap="round"'))}<circle r="7" fill="#F6D264"/></g>`,
-    '<path d="M0 -49C22 -18 34 -2 34 15A34 34 0 0 1 -34 15C-34 -2 -22 -18 0 -49Z" fill="#2F8FD0"/><path d="M-20 14A20 20 0 0 0 -2 34" stroke="#D8EFFD" stroke-width="6" stroke-linecap="round" fill="none"/>',
+  // Each gem is centred on 0,0 and about 50 units in radius. A cut gem is an outline plus a
+  // smaller copy of it (the flat top); the facets between them are shaded by their direction.
+  const poly = (pts) => 'M' + pts.map((p) => p.map((n) => n.toFixed(1)).join(' ')).join('L') + 'Z';
+  function cut(pts, shades, k, dy = 0) {
+    const inner = pts.map(([x, y]) => [x * k, y * k + dy]);
+    return pts.map((p, i) => {
+      const n = (i + 1) % pts.length, q = pts[n], light = -((p[0] + q[0]) * 0.5 + (p[1] + q[1])) / 130;
+      const shade = shades[Math.max(0, Math.min(3, Math.round(1.5 + light * 2)))];
+      return `<path d="${poly([p, q, inner[n], inner[i]])}" fill="${shade}" stroke="${shade}" stroke-width=".6"/>`;
+    }).join('') + `<path d="${poly(inner)}" fill="${shades[2]}"/><path d="${poly([inner[0], inner[1], [inner[1][0] * 0.2, inner[1][1] * 0.2 + dy], [inner[0][0] * 0.6, inner[0][1] * 0.1 + dy]])}" fill="#fff" opacity=".38"/>`;
+  }
+  const OUT = {
+    amethyst: [[-13, -48], [13, -48], [35, -18], [35, 20], [13, 48], [-13, 48], [-35, 20], [-35, -18]],
+    garnet: [[-26, -38], [26, -38], [49, -10], [27, 24], [0, 48], [-27, 24], [-49, -10]],
+    jade: [[-28, -44], [28, -44], [44, -28], [44, 28], [28, 44], [-28, 44], [-44, 28], [-44, -28]],
+  };
+  const DROP = 'M0 -50C10 -30 38 -10 38 14A38 35 0 0 1 -38 14C-38 -10 -10 -30 0 -50Z';
+  const GEM = [
+    `<path d="${DROP}" fill="#C95F0C"/><path d="M0 -40C8 -22 30 -6 30 14A30 27 0 0 1 -30 14C-30 -6 -8 -22 0 -40Z" fill="#F08A1D"/><path d="M4 -14C20 0 24 12 14 28C2 36 -10 32 -12 22C6 22 10 6 4 -14Z" fill="#FFC65A"/><path d="M-20 8Q-19 -4 -9 -14" stroke="#FFF1CF" stroke-width="6" stroke-linecap="round" fill="none"/><circle cx="-8" cy="22" r="2.6" fill="#8A3D05"/><circle cx="8" cy="4" r="2" fill="#8A3D05"/>`,
+    '<circle r="46" fill="#C9CFE0"/><circle r="42" fill="#EEF1F8"/><path d="M-36 14A39 39 0 0 0 36 14Q0 34 -36 14Z" fill="#A9BCE6"/><ellipse cx="4" cy="6" rx="24" ry="19" fill="#CFE0FA"/><ellipse cx="6" cy="3" rx="12" ry="9" fill="#fff"/><path d="M-30 -10Q-24 -26 -8 -32" stroke="#fff" stroke-width="7" stroke-linecap="round" fill="none"/>',
+    cut(OUT.amethyst, ['#43298F', '#6A4BC4', '#8D70E0', '#BBA6F5'], 0.55),
+    cut(OUT.garnet, ['#8A123F', '#B82459', '#DC4A7D', '#F78FB1'], 0.52, -4),
+    cut(OUT.jade, ['#14573A', '#23754F', '#45A377', '#8AD3AC'], 0.6),
+    '<ellipse rx="40" ry="48" fill="#8FB8D8"/><ellipse rx="36" ry="44" fill="#DDF1F5"/><path d="M-28 -18L-6 -36L2 -12L-16 2Z" fill="#53C6C0"/><path d="M6 -36L26 -20L18 0L2 -12Z" fill="#F7A6B8"/><path d="M-32 4L-16 2L-6 24L-22 28Z" fill="#8E7BE0"/><path d="M-16 2L2 -12L18 0L8 20L-6 24Z" fill="#FFD36B"/><path d="M18 0L33 4L22 30L8 20Z" fill="#4C9FE0"/><path d="M-22 28L-6 24L8 20L16 36L-4 42Z" fill="#6FD39A"/><path d="M-22 -20Q-14 -33 -3 -36" stroke="#fff" stroke-width="6" stroke-linecap="round" fill="none"/>',
   ];
-  // Plain outlines behind the cost numbers. Every flower has its own outline, not only its own colour.
-  const SHAPE = [
-    ring(10, (a) => `<circle cy="-34" r="14" transform="rotate(${a})"/>`) + '<circle r="38"/>',
-    ring(5, (a) => `<ellipse cy="-27" rx="19" ry="22" transform="rotate(${a})"/>`) + '<circle r="28"/>',
-    '<path d="M-20 -48L20 -48L30 -14L47 12L30 44L0 36L-30 44L-47 12L-30 -14Z" stroke-linejoin="round"/>',
-    '<path d="M0 -50C12 -40 20 -30 24 -20C34 -28 42 -28 48 -26C48 14 30 42 0 44C-30 42 -48 14 -48 -26C-42 -28 -34 -28 -24 -20C-20 -30 -12 -40 0 -50Z"/>',
-    '<path d="M-44 -46C10 -52 52 -14 44 46C-14 50 -52 10 -44 -46Z"/>',
-    '<path d="M0 -52C24 -20 40 -4 40 12A40 38 0 0 1 -40 12C-40 -4 -24 -20 0 -52Z"/>',
-  ];
-  const defs = `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>${FLOWER.map((f, i) => `<symbol id="fl${i}" viewBox="-52 -52 104 104">${f}</symbol>`).join('')}</defs></svg>`;
-  const flower = (c, cls = '') => `<svg class="flower ${cls}" viewBox="-52 -52 104 104" aria-hidden="true"><use href="#fl${c}" x="-52" y="-52" width="104" height="104"/></svg>`;
-  const chip = (c, n) => `<svg class="chip" viewBox="-54 -54 108 108" role="img" aria-label="${n} ${G.NAMES[c]}"><g fill="${HUE[c].chip}" ${c === 1 ? 'stroke="#8A7A3C" stroke-width="5" paint-order="stroke"' : ''}>${SHAPE[c]}</g><text y="21" text-anchor="middle" fill="${HUE[c].ink}">${n}</text></svg>`;
+  // Plain outlines behind the cost numbers. Every gem has its own outline, not only its own colour.
+  const SHAPE = [`<path d="${DROP}"/>`, '<circle r="46"/>', `<path d="${poly(OUT.amethyst)}"/>`, `<path d="${poly(OUT.garnet)}"/>`, `<path d="${poly(OUT.jade)}"/>`, '<ellipse rx="41" ry="49"/>'];
+  const defs = `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>${GEM.map((f, i) => `<symbol id="gem${i}" viewBox="-52 -52 104 104">${f}</symbol>`).join('')}</defs></svg>`;
+  const gem = (c, cls = '') => `<svg class="gem ${cls}" viewBox="-52 -52 104 104" aria-hidden="true"><use href="#gem${c}" x="-52" y="-52" width="104" height="104"/></svg>`;
+  const chip = (c, n) => `<svg class="chip" viewBox="-54 -54 108 108" role="img" aria-label="${n} ${G.NAMES[c]}"><g fill="${HUE[c].chip}" ${c === 1 ? 'stroke="#4A5F86" stroke-width="5" paint-order="stroke"' : ''}>${SHAPE[c]}</g><text y="21" text-anchor="middle" fill="${HUE[c].ink}">${n}</text></svg>`;
 
   function rng(seed) { let x = seed * 7919 + 13; return () => { x = (x * 48271) % 2147483647; return x / 2147483647; }; }
-  const use = (c, x, y, r, rot = 0) => `<use href="#fl${c}" x="${-r}" y="${-r}" width="${2 * r}" height="${2 * r}" transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${rot.toFixed(0)})"/>`;
+  const use = (c, x, y, r, rot = 0) => `<use href="#gem${c}" x="${-r}" y="${-r}" width="${2 * r}" height="${2 * r}" transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${rot.toFixed(0)})"/>`;
 
-  // Row 1: one cut sprig. Row 2: a hillside in flower. Row 3: a garden by moonlit water.
+  // Row 1: one gem in raw rock. Row 2: gems in a sunny hillside. Row 3: gems by moonlit water.
   function scene(card) {
     const h = HUE[card.color], r = rng(card.id + 3), c = card.color;
     let g = '';
     if (card.tier === 0) {
-      const lean = (r() - 0.5) * 26, x = 50 + lean, y = 58 + r() * 8;
-      g = `<rect width="100" height="140" fill="${h.bg}"/><circle cx="${50 - lean}" cy="66" r="42" fill="${h.pale}" opacity=".55"/>
-        <path d="M${x} ${y}Q${50 - lean * 0.6} 105 ${50 - lean * 0.4} 142" stroke="#2B6B4A" stroke-width="3.5" fill="none"/>
-        ${[96, 112].map((ly, i) => { const s = i ? 1 : -1, w = 18 + r() * 9; return `<path d="M50 ${ly + 6}q${s * w * 0.5} -${10 + r() * 6} ${s * w} -4q${-s * w * 0.4} 9 ${-s * w} 4Z" fill="${i ? '#3E8A62' : '#2B6B4A'}"/>`; }).join('')}
-        ${use(c, x, y, 29 + r() * 4, lean)}${r() > 0.45 ? use(c, 50 - lean * 1.5, 92, 11, -lean) : ''}`;
+      const lean = (r() - 0.5) * 24, x = 50 + lean * 0.4, spin = r() * 30, a = 96 + r() * 6;
+      const ray = (d) => `<path d="M${x} 62L${x - 9} -50H${x + 9}Z" transform="rotate(${spin + d} ${x} 62)" fill="${h.pale}" opacity=".6"/>`;
+      g = `<rect width="100" height="140" fill="${h.bg}"/>${[0, 45, 90, 135, 180, 225, 270, 315].map(ray).join('')}<circle cx="${x}" cy="62" r="40" fill="#fff" opacity=".6"/>
+        <path d="M0 ${a + 8}L${18 + r() * 8} ${a - 8}L40 ${a + 6}L62 ${a - 2}L${80 + r() * 8} ${a - 14}L100 ${a + 4}V140H0Z" fill="${h.deep}"/>
+        ${use(c, x, 62, 31 + r() * 4, lean)}${r() > 0.4 ? use(c, 50 - lean * 2.2, 98, 11, -lean * 2) : ''}
+        <path d="M0 ${a + 22}L26 ${a + 8}L48 ${a + 20}L74 ${a + 9}L100 ${a + 22}V140H0Z" fill="#1B2A4A" opacity=".45"/>`;
     } else if (card.tier === 1) {
       const sx = 25 + r() * 50, a = 74 + r() * 12;
       g = `<rect width="100" height="140" fill="${h.pale}"/><circle cx="${sx}" cy="50" r="${15 + r() * 6}" fill="${c === 0 ? '#D9482B' : '#F6B73C'}"/>
@@ -102,5 +103,5 @@
       <path d="M78 33L${80 + bl} 37L78 42Z" fill="${beak}"/><circle cx="67" cy="37" r="13" fill="${head}"/>${crests[crest]}<circle cx="71" cy="35" r="3.4" fill="#fff"/><circle cx="71.6" cy="35" r="2.1" fill="#111827"/>
       <path d="M62 56C52 48 36 56 28 74C44 78 60 72 62 56Z" fill="${wing}"/></svg>`;
   }
-  root.Art = { HUE, defs, flower, chip, scene, bird };
+  root.Art = { HUE, defs, gem, chip, scene, bird };
 })(window);

@@ -13,16 +13,16 @@
 
   const game = () => doc && doc.game;
   const myTurn = () => game() && seat !== null && game().phase !== 'over' && game().turn === seat;
-  const flowerName = (c) => G.NAMES[c].toLowerCase();
+  const gemName = (c) => G.NAMES[c].toLowerCase();
   let toastTimer;
   function toast(m) { $('toast').textContent = m; $('toast').classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => $('toast').classList.remove('show'), 2800); }
 
   // ---------- pieces ----------
   function stamp(id, act = 'card') {
     const k = G.CARDS[id], cost = k.cost.map((n, c) => n ? Art.chip(c, n) : '').join('');
-    const label = `${G.NAMES[k.color]} stamp, ${k.pts} points, costs ${k.cost.map((n, c) => n ? `${n} ${flowerName(c)}` : '').filter(Boolean).join(', ')}`;
+    const label = `${G.NAMES[k.color]} stamp, ${k.pts} points, costs ${k.cost.map((n, c) => n ? `${n} ${gemName(c)}` : '').filter(Boolean).join(', ')}`;
     const tag = act ? 'button' : 'div';
-    return `<${tag} class="stamp" ${act ? `data-act="${act}" data-id="${id}" data-key="c${id}"` : ''} aria-label="${label}"><span class="face">${Art.scene(k)}${k.pts ? `<span class="pts">${k.pts}</span>` : ''}<span class="gives">${Art.flower(k.color)}</span><span class="cost">${cost}</span></span></${tag}>`;
+    return `<${tag} class="stamp" ${act ? `data-act="${act}" data-id="${id}" data-key="c${id}"` : ''} aria-label="${label}"><span class="face">${Art.scene(k)}${k.pts ? `<span class="pts">${k.pts}</span>` : ''}<span class="gives">${Art.gem(k.color)}</span><span class="cost">${cost}</span></span></${tag}>`;
   }
   function person(i) {
     const s = game(), p = s.players[i], b = G.bonus(p), me = i === seat, total = G.sum(p.tokens);
@@ -31,7 +31,7 @@
       : `<div class="slot"><div class="stamp back"><span class="face"><b>${G.CARDS[id].tier + 1}</b><span>saved</span></span></div></div>`).join('');
     return `<section class="person ${me ? 'me' : 'them'} ${s.phase !== 'over' && s.turn === i ? 'turn' : ''}" aria-label="${esc(p.name)}">
       <div class="who"><h2>${esc(p.name)}</h2>${me ? `<span class="dot on">You</span>` : `<span class="dot ${here ? 'on' : ''}">${solo ? 'Computer' : here ? 'Here now' : 'Away'}</span>`}<span class="score">${G.points(p)} <small>of ${G.WIN}</small></span></div>
-      <div class="hold">${[0, 1, 2, 3, 4, 5].map((c) => `<div>${c < 5 ? `<span class="own ${b[c] ? '' : 'zero'}" style="background:${Art.HUE[c].chip};color:${Art.HUE[c].ink};${c === 1 ? 'box-shadow:inset 0 0 0 1px #8A7A3C' : ''}" title="${G.NAMES[c]} stamps">${b[c]}</span>` : `<span class="own" title="Flowers held">${total}/10</span>`}
+      <div class="hold">${[0, 1, 2, 3, 4, 5].map((c) => `<div>${c < 5 ? `<span class="own ${b[c] ? '' : 'zero'}" style="background:${Art.HUE[c].chip};color:${Art.HUE[c].ink};${c === 1 ? 'box-shadow:inset 0 0 0 1px #4A5F86' : ''}" title="${G.NAMES[c]} stamps">${b[c]}</span>` : `<span class="own" title="Gems held">${total}/10</span>`}
         <span class="${p.tokens[c] ? '' : 'zero'}" title="${G.NAMES[c]} held">${Art.chip(c, p.tokens[c]).replace('class="chip"', `class="chip ${p.tokens[c] ? '' : 'zero'}"`)}</span></div>`).join('')}</div>
       ${p.saved.length || p.birds.length ? `<div class="keep">${p.birds.map((id) => `<span title="${G.BIRDS[id].name}, 3 points">${Art.bird(id)}</span>`).join('')}${saved}</div>` : ''}</section>`;
   }
@@ -39,16 +39,16 @@
     const s = game(), l = s.last;
     if (!l) return s.first === seat ? 'You start.' : `${esc(s.players[s.first].name)} starts.`;
     const who = l.seat === seat ? 'You' : esc(s.players[l.seat].name);
-    const what = l.t === 'take' ? `took ${l.c[0] === l.c[1] ? `2 ${flowerName(l.c[0])}` : l.c.map(flowerName).join(', ')}`
-      : l.t === 'buy' ? `bought a ${flowerName(G.CARDS[l.id].color)} stamp${G.CARDS[l.id].pts ? ` for ${G.CARDS[l.id].pts} points` : ''}`
-        : l.t === 'save' ? `saved a stamp${l.rain ? ' and took 1 rain' : ''}` : 'passed';
+    const what = l.t === 'take' ? `took ${l.c[0] === l.c[1] ? `2 ${gemName(l.c[0])}` : l.c.map(gemName).join(', ')}`
+      : l.t === 'buy' ? `bought a ${gemName(G.CARDS[l.id].color)} stamp${G.CARDS[l.id].pts ? ` for ${G.CARDS[l.id].pts} points` : ''}`
+        : l.t === 'save' ? `saved a stamp${l.opal ? ' and took 1 opal' : ''}` : 'passed';
     return `${who} ${what}.${l.bird !== undefined ? ` The ${G.BIRDS[l.bird].name.toLowerCase()} came to visit: 3 points.` : ''}`;
   }
 
   // ---------- screens ----------
   function home(joining) {
     const last = store.get('last'), practice = store.get('practice');
-    app.innerHTML = `<div class="home"><div><h1>Jasmine & Jacaranda</h1><p class="lead">A garden by post, for two. Collect flowers, buy stamps, and tempt the birds. The first to 15 points wins.</p></div>
+    app.innerHTML = `<div class="home"><div><h1>Opal & Moonstone</h1><p class="lead">Treasure by post, for two. Collect gems, buy stamps, and tempt the birds. The first to 15 points wins.</p></div>
       <div class="fan" aria-hidden="true">${[70, 42, 13].map((id) => `<div class="slot">${stamp(id, '')}</div>`).join('')}</div>
       <form id="start"><label>Your name<input id="name" maxlength="18" required value="${esc(store.get('name') || '')}"></label>
         <button class="main">${joining ? 'Join the game' : 'Start a game for two'}</button>
@@ -80,13 +80,13 @@
     } else if (mine) { head = s.phase === 'return' ? 'You hold more than 10. Return some.' : s.phase === 'bird' ? 'More than one bird wants to visit. Choose one.' : `Your turn${s.final ? '. This is your last one!' : ''}`; cls = 'you'; }
     else head = `${esc(other.name)} is thinking${s.final ? ' about the last turn' : ''}…`;
     const now = new Set(s.rows.flat());
-    app.innerHTML = `<div class="table"><header class="top"><h1>Jasmine & Jacaranda</h1><span class="dot" id="net"></span><button class="link" data-act="rules">How to play</button><button class="link" data-act="leave">Leave</button></header>
+    app.innerHTML = `<div class="table"><header class="top"><h1>Opal & Moonstone</h1><span class="dot" id="net"></span><button class="link" data-act="rules">How to play</button><button class="link" data-act="leave">Leave</button></header>
       <div class="status ${cls}" aria-live="polite">${head}<small>${lastMove()}</small>${s.phase === 'over' ? '<button class="main" data-act="again" style="margin-top:8px">Play again</button>' : ''}</div>
       ${person(1 - seat)}
       <div class="birds">${s.birds.map((id) => { const b = G.BIRDS[id]; return `<div class="visitor" aria-label="${b.name}: 3 points">${Art.bird(id)}<div><b>${b.name}, 3 points</b><div class="need">${b.need.map((n, c) => n ? Art.chip(c, n) : '').join('')}</div></div></div>`; }).join('')}</div>
       <div class="board">${[2, 1, 0].map((t) => `<div class="line">${s.decks[t].length ? `<div class="slot"><button class="stamp back" data-act="deck" data-id="${t}" data-key="d${t}" aria-label="Face-down pile ${t + 1}, ${s.decks[t].length} left"><span class="face"><b>${t + 1}</b><span>${s.decks[t].length} left</span></span></button></div>` : '<div class="empty"></div>'}
         ${s.rows[t].map((id) => id === null ? '<div class="empty"></div>' : `<div class="slot ${play && G.payment(me, id) ? 'can' : ''} ${shown.size && !shown.has(id) ? 'new' : ''}">${stamp(id)}</div>`).join('')}</div>`).join('')}</div>
-      <div class="bank" aria-label="Flower piles">${s.bank.map((n, c) => `<button class="pile ${n ? '' : 'none'} ${picked.includes(c) ? 'on' : ''}" data-act="pick" data-id="${c}" data-key="p${c}" ${c === 5 || !play ? 'disabled' : ''} aria-label="${G.NAMES[c]}, ${n} left" title="${G.NAMES[c]}">${Art.flower(c)}<span class="count">${n}</span></button>`).join('')}</div>
+      <div class="bank" aria-label="Gem piles">${s.bank.map((n, c) => `<button class="pile ${n ? '' : 'none'} ${picked.includes(c) ? 'on' : ''}" data-act="pick" data-id="${c}" data-key="p${c}" ${c === 5 || !play ? 'disabled' : ''} aria-label="${G.NAMES[c]}, ${n} left" title="${G.NAMES[c]}">${Art.gem(c)}<span class="count">${n}</span></button>`).join('')}</div>
       ${person(seat)}</div>`;
     shown = now;
     netState();
@@ -104,11 +104,11 @@
     if (myTurn()) {
       const p = s.players[seat];
       if (s.phase === 'play' && picked.length) {
-        h = `<span class="picked">${picked.map((c) => Art.flower(c)).join('')}</span><button class="main" data-act="take" ${G.takeProblem(s, picked) ? 'disabled' : ''}>Take flowers</button><button class="link" data-act="clear">Clear</button>`;
+        h = `<span class="picked">${picked.map((c) => Art.gem(c)).join('')}</span><button class="main" data-act="take" ${G.takeProblem(s, picked) ? 'disabled' : ''}>Take gems</button><button class="link" data-act="clear">Clear</button>`;
       } else if (s.phase === 'play' && !G.canMove(s)) h = '<span>You have no possible move.</span><button data-act="pass">Pass</button>';
       else if (s.phase === 'return') {
         const left = G.sum(p.tokens) - G.HAND - G.sum(giving);
-        h = `<span>${left ? `Choose ${left} to return` : 'Ready'}</span><span class="picked">${p.tokens.map((n, c) => n ? `<button class="give" data-act="give" data-id="${c}" aria-label="Return ${G.NAMES[c]}, you hold ${n}">${Art.flower(c)}${giving[c] ? `<i>${giving[c]}</i>` : ''}</button>` : '').join('')}</span><button class="main" data-act="return" ${left ? 'disabled' : ''}>Return</button><button class="link" data-act="ungive">Clear</button>`;
+        h = `<span>${left ? `Choose ${left} to return` : 'Ready'}</span><span class="picked">${p.tokens.map((n, c) => n ? `<button class="give" data-act="give" data-id="${c}" aria-label="Return ${G.NAMES[c]}, you hold ${n}">${Art.gem(c)}${giving[c] ? `<i>${giving[c]}</i>` : ''}</button>` : '').join('')}</span><button class="main" data-act="return" ${left ? 'disabled' : ''}>Return</button><button class="link" data-act="ungive">Clear</button>`;
       } else if (s.phase === 'bird') h = G.waitingBirds(s, p).map((id) => `<button data-act="bird" data-id="${id}">${G.BIRDS[id].name}</button>`).join('');
     }
     bar.innerHTML = h; bar.className = h ? 'show' : '';
@@ -125,20 +125,20 @@
   function openCard(id) {
     const s = game(), p = s.players[seat], k = G.CARDS[id], mine = p.saved.includes(id), pay = G.payment(p, id), play = myTurn() && s.phase === 'play';
     const miss = G.shortfall(p, id), chips = (a) => a.map((n, c) => n ? Art.chip(c, n) : '').join('');
-    sheet.innerHTML = `<div class="detail"><div class="slot">${stamp(id, '')}</div><div><h2>${G.NAMES[k.color]} stamp</h2><p>${k.pts ? `${k.pts} points. ` : ''}Makes every later stamp 1 ${flowerName(k.color)} cheaper.</p>
-      ${pay ? (G.sum(pay) ? `<p>You pay</p><div class="pay">${chips(pay)}</div>` : '<p>Free for you: your stamps cover the cost.</p>') : `<p>You still need</p><div class="pay">${chips(miss)}</div>${p.tokens[5] ? `<p>Your ${p.tokens[5]} rain can replace any of these.</p>` : ''}`}
+    sheet.innerHTML = `<div class="detail"><div class="slot">${stamp(id, '')}</div><div><h2>${G.NAMES[k.color]} stamp</h2><p>${k.pts ? `${k.pts} points. ` : ''}Makes every later stamp 1 ${gemName(k.color)} cheaper.</p>
+      ${pay ? (G.sum(pay) ? `<p>You pay</p><div class="pay">${chips(pay)}</div>` : '<p>Free for you: your stamps cover the cost.</p>') : `<p>You still need</p><div class="pay">${chips(miss)}</div>${p.tokens[5] ? `<p>Your ${p.tokens[5]} opal can replace any of these.</p>` : ''}`}
       <div class="acts"><button class="main" data-act="buy" data-id="${id}" ${play && pay ? '' : 'disabled'}>Buy stamp</button>
-      ${mine ? '' : `<button data-act="save" data-id="${id}" ${play && p.saved.length < G.MAX_SAVED ? '' : 'disabled'}>${p.saved.length >= G.MAX_SAVED ? 'You already saved 3' : `Save for later${s.bank[5] ? ', take 1 rain' : ''}`}</button>`}<button class="link" data-act="close">Close</button></div></div></div>`;
+      ${mine ? '' : `<button data-act="save" data-id="${id}" ${play && p.saved.length < G.MAX_SAVED ? '' : 'disabled'}>${p.saved.length >= G.MAX_SAVED ? 'You already saved 3' : `Save for later${s.bank[5] ? ', take 1 opal' : ''}`}</button>`}<button class="link" data-act="close">Close</button></div></div></div>`;
     sheet.showModal();
   }
   function openDeck(t) {
     const s = game(), p = s.players[seat], ok = myTurn() && s.phase === 'play' && p.saved.length < G.MAX_SAVED;
-    sheet.innerHTML = `<div class="rules"><h2>Face-down pile ${t + 1}</h2><p>Save the top stamp without seeing it first. Only you will see it.</p><div class="row" style="margin-top:14px"><button class="main" data-act="blind" data-id="${t}" ${ok ? '' : 'disabled'}>Save top stamp${s.bank[5] ? ', take 1 rain' : ''}</button><button class="link" data-act="close">Close</button></div></div>`;
+    sheet.innerHTML = `<div class="rules"><h2>Face-down pile ${t + 1}</h2><p>Save the top stamp without seeing it first. Only you will see it.</p><div class="row" style="margin-top:14px"><button class="main" data-act="blind" data-id="${t}" ${ok ? '' : 'disabled'}>Save top stamp${s.bank[5] ? ', take 1 opal' : ''}</button><button class="link" data-act="close">Close</button></div></div>`;
     sheet.showModal();
   }
   function rules() {
-    sheet.innerHTML = `<div class="rules"><h2>On your turn, do one thing</h2><ul><li>Take 3 different flowers.</li><li>Take 2 of the same flower, if that pile has 4 or more.</li><li>Buy a stamp. Tap it to see the price.</li><li>Save a stamp for later and take 1 rain. You can hold 3 saved stamps.</li></ul>
-      <h2>Good to know</h2><ul><li>Each stamp you own makes later stamps 1 flower cheaper, in the colour at its top right.</li><li>Rain replaces any flower.</li><li>In each player's panel, the top row counts stamps and the lower row counts flowers.</li><li>You can hold 10 flowers and rain in total. Return the extra ones.</li><li>A bird visits when your stamps, not your flowers, match its needs. It gives 3 points. One bird can visit per turn.</li><li>When someone reaches 15 points, finish the round so both had the same number of turns. The higher score wins. If it is a tie, fewer stamps wins.</li><li>A violet edge marks each stamp you can buy now.</li></ul><button class="main" data-act="close">Close</button></div>`;
+    sheet.innerHTML = `<div class="rules"><h2>On your turn, do one thing</h2><ul><li>Take 3 different gems.</li><li>Take 2 of the same gem, if that pile has 4 or more.</li><li>Buy a stamp. Tap it to see the price.</li><li>Save a stamp for later and take 1 opal. You can hold 3 saved stamps.</li></ul>
+      <h2>Good to know</h2><ul><li>Each stamp you own makes later stamps 1 gem cheaper, in the colour at its top right.</li><li>Opal replaces any gem.</li><li>In each player's panel, the top row counts stamps and the lower row counts gems.</li><li>You can hold 10 gems in total, opals included. Return the extra ones.</li><li>A bird visits when your stamps, not your gems, match its needs. It gives 3 points. One bird can visit per turn.</li><li>When someone reaches 15 points, finish the round so both had the same number of turns. The higher score wins. If it is a tie, fewer stamps wins.</li><li>A violet edge marks each stamp you can buy now.</li></ul><button class="main" data-act="close">Close</button></div>`;
     sheet.showModal();
   }
 
@@ -156,7 +156,7 @@
     const mine = !!myTurn();
     if (mine && !wasMine) chime();
     wasMine = mine;
-    document.title = (mine ? 'Your turn: ' : '') + 'Jasmine & Jacaranda';
+    document.title = (mine ? 'Your turn: ' : '') + 'Opal & Moonstone';
   }
   function move(a) {
     let next;
@@ -188,6 +188,7 @@
       onEvent(m) {
         if (mark !== epoch) return;
         if (m.from !== undefined && m.from !== seat) { const away = Date.now() - peerSeen > 45000; peerSeen = Date.now(); if (away && game()) table(); }
+        if (m.t === 'hello') here();
         if (m.t === 'note' && typeof m.text === 'string' && doc && doc.players[m.from]) { addNote(doc.players[m.from].name, m.text.slice(0, 200)); chime(); }
       },
       onKept() { if (mark !== epoch || seat === null) return; if (game()) netState(); else render(); },
@@ -220,7 +221,7 @@
     bird: (id) => move({ t: 'bird', id }), buy: (id) => move({ t: 'buy', id }), save: (id) => move({ t: 'save', id }), blind: (tier) => move({ t: 'save', tier }),
     practice() { if ($('name').value.trim()) store.set('name', $('name').value.trim()); practice(); },
     resume() { history.pushState(null, '', '#' + store.get('last')); enter(store.get('last')); },
-    leave() { leaveRoom(); history.pushState(null, '', location.href.split('#')[0]); document.title = 'Jasmine & Jacaranda'; home(false); },
+    leave() { leaveRoom(); history.pushState(null, '', location.href.split('#')[0]); document.title = 'Opal & Moonstone'; home(false); },
     claim(i) { seat = i; store.set('seat:' + code, i); store.set('last', code); changed(); here(); },
     again() {
       const s = game(), g = G.newGame(s.players, 1 - s.first);
@@ -228,7 +229,7 @@
       if (solo) { store.set('practice', doc); changed(); computer(); } else { doc = room.set(doc); store.set('doc:' + code, doc); changed(); }
     },
     async copy() { try { await navigator.clipboard.writeText(link()); toast('Link copied'); } catch { toast('Select the link and copy it.'); } },
-    share() { navigator.share({ title: 'Jasmine & Jacaranda', text: 'Play with me:', url: link() }).catch(() => {}); },
+    share() { navigator.share({ title: 'Opal & Moonstone', text: 'Play with me:', url: link() }).catch(() => {}); },
   };
   document.addEventListener('click', (e) => {
     if (e.target === sheet) return sheet.close();
