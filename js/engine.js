@@ -1,7 +1,7 @@
 // Rules of the game. Pure functions, no DOM: used by the page and by the tests.
 (function (root) {
-  const COLORS = ['amber', 'moonstone', 'amethyst', 'garnet', 'jade'];
-  const NAMES = ['Amber', 'Moonstone', 'Amethyst', 'Garnet', 'Jade', 'Opal'];
+  const COLORS = ['topaz', 'moonstone', 'amethyst', 'ruby', 'emerald'];
+  const NAMES = ['Topaz', 'Moonstone', 'Amethyst', 'Ruby', 'Emerald', 'Opal'];
   const OPAL = 5, WIN = 15, HAND = 10, MAX_SAVED = 3;
 
   // Costs are written relative to the card's own colour, then rotated through all five.
@@ -206,6 +206,11 @@
     if (buys.length) return { t: 'buy', id: buys[0].id };
     const open = [0, 1, 2, 3, 4].filter((c) => s.bank[c] > 0);
     if (goal && shown.includes(goal.id) && CARDS[goal.id].pts >= 3 && p.saved.length < 2 && s.bank[OPAL] && goal.gap <= 3) return { t: 'save', id: goal.id };
+    // With a full hand or almost empty piles, taking gems goes nowhere: save a stamp for the opal.
+    const dry = open.length < 2 || sum(p.tokens) >= HAND;
+    if (dry && s.bank[OPAL] && p.saved.length < MAX_SAVED && shown.length) {
+      return { t: 'save', id: (ranked.find((x) => shown.includes(x.id))).id };
+    }
     if (open.length) {
       const two = open.find((c) => s.bank[c] >= 4 && lack[c] >= 2);
       if (two !== undefined && lack.filter((n) => n > 0).length === 1) return { t: 'take', c: [two, two] };

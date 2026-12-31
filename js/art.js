@@ -2,11 +2,11 @@
 (function (root) {
   const G = root.Game;
   const HUE = [
-    { bg: '#F2A02B', deep: '#B4540A', pale: '#FBD48A', chip: '#C95F0C', ink: '#fff' },
+    { bg: '#F7BE45', deep: '#8F5A06', pale: '#FDE5AB', chip: '#F0AE1B', ink: '#1B2A4A' },
     { bg: '#B9C6DD', deep: '#4A5F86', pale: '#E9EFF8', chip: '#FFFFFF', ink: '#1B2A4A' },
     { bg: '#9C86DB', deep: '#4B3596', pale: '#D3C7F5', chip: '#5F46B5', ink: '#fff' },
-    { bg: '#F08CAE', deep: '#A52458', pale: '#FBCBDB', chip: '#D13C74', ink: '#fff' },
-    { bg: '#6DB58D', deep: '#1E5F45', pale: '#BFE3CB', chip: '#23754F', ink: '#fff' },
+    { bg: '#EF8683', deep: '#8E1226', pale: '#FAC9C6', chip: '#C4182F', ink: '#fff' },
+    { bg: '#5DBB8A', deep: '#0A5A38', pale: '#BCE8CF', chip: '#0B7A47', ink: '#fff' },
     { bg: '#5AA6DC', deep: '#14507F', pale: '#BBDDF4', chip: '#1F74B5', ink: '#fff' },
   ];
   // Each gem is centred on 0,0 and about 50 units in radius. A cut gem is an outline plus a
@@ -21,21 +21,21 @@
     }).join('') + `<path d="${poly(inner)}" fill="${shades[2]}"/><path d="${poly([inner[0], inner[1], [inner[1][0] * 0.2, inner[1][1] * 0.2 + dy], [inner[0][0] * 0.6, inner[0][1] * 0.1 + dy]])}" fill="#fff" opacity=".38"/>`;
   }
   const OUT = {
+    topaz: [[-14, -46], [14, -46], [46, -14], [46, 14], [14, 46], [-14, 46], [-46, 14], [-46, -14]],
     amethyst: [[-13, -48], [13, -48], [35, -18], [35, 20], [13, 48], [-13, 48], [-35, 20], [-35, -18]],
-    garnet: [[-26, -38], [26, -38], [49, -10], [27, 24], [0, 48], [-27, 24], [-49, -10]],
-    jade: [[-28, -44], [28, -44], [44, -28], [44, 28], [28, 44], [-28, 44], [-44, 28], [-44, -28]],
+    ruby: [[-30, -42], [30, -42], [46, -20], [40, 10], [0, 49], [-40, 10], [-46, -20]],
+    emerald: [[-26, -48], [26, -48], [38, -36], [38, 36], [26, 48], [-26, 48], [-38, 36], [-38, -36]],
   };
-  const DROP = 'M0 -50C10 -30 38 -10 38 14A38 35 0 0 1 -38 14C-38 -10 -10 -30 0 -50Z';
   const GEM = [
-    `<path d="${DROP}" fill="#C95F0C"/><path d="M0 -40C8 -22 30 -6 30 14A30 27 0 0 1 -30 14C-30 -6 -8 -22 0 -40Z" fill="#F08A1D"/><path d="M4 -14C20 0 24 12 14 28C2 36 -10 32 -12 22C6 22 10 6 4 -14Z" fill="#FFC65A"/><path d="M-20 8Q-19 -4 -9 -14" stroke="#FFF1CF" stroke-width="6" stroke-linecap="round" fill="none"/><circle cx="-8" cy="22" r="2.6" fill="#8A3D05"/><circle cx="8" cy="4" r="2" fill="#8A3D05"/>`,
+    cut(OUT.topaz, ['#A96505', '#DB930C', '#F8C02F', '#FFE48A'], 0.5),
     '<circle r="46" fill="#C9CFE0"/><circle r="42" fill="#EEF1F8"/><path d="M-36 14A39 39 0 0 0 36 14Q0 34 -36 14Z" fill="#A9BCE6"/><ellipse cx="4" cy="6" rx="24" ry="19" fill="#CFE0FA"/><ellipse cx="6" cy="3" rx="12" ry="9" fill="#fff"/><path d="M-30 -10Q-24 -26 -8 -32" stroke="#fff" stroke-width="7" stroke-linecap="round" fill="none"/>',
     cut(OUT.amethyst, ['#43298F', '#6A4BC4', '#8D70E0', '#BBA6F5'], 0.55),
-    cut(OUT.garnet, ['#8A123F', '#B82459', '#DC4A7D', '#F78FB1'], 0.52, -4),
-    cut(OUT.jade, ['#14573A', '#23754F', '#45A377', '#8AD3AC'], 0.6),
+    cut(OUT.ruby, ['#7C0C1F', '#B3152C', '#DD2F42', '#F7837F'], 0.55, -5),
+    cut(OUT.emerald, ['#07512F', '#0B7A47', '#1FA866', '#7EDDAA'], 0.6),
     '<ellipse rx="40" ry="48" fill="#8FB8D8"/><ellipse rx="36" ry="44" fill="#DDF1F5"/><path d="M-28 -18L-6 -36L2 -12L-16 2Z" fill="#53C6C0"/><path d="M6 -36L26 -20L18 0L2 -12Z" fill="#F7A6B8"/><path d="M-32 4L-16 2L-6 24L-22 28Z" fill="#8E7BE0"/><path d="M-16 2L2 -12L18 0L8 20L-6 24Z" fill="#FFD36B"/><path d="M18 0L33 4L22 30L8 20Z" fill="#4C9FE0"/><path d="M-22 28L-6 24L8 20L16 36L-4 42Z" fill="#6FD39A"/><path d="M-22 -20Q-14 -33 -3 -36" stroke="#fff" stroke-width="6" stroke-linecap="round" fill="none"/>',
   ];
   // Plain outlines behind the cost numbers. Every gem has its own outline, not only its own colour.
-  const SHAPE = [`<path d="${DROP}"/>`, '<circle r="46"/>', `<path d="${poly(OUT.amethyst)}"/>`, `<path d="${poly(OUT.garnet)}"/>`, `<path d="${poly(OUT.jade)}"/>`, '<ellipse rx="41" ry="49"/>'];
+  const SHAPE = [`<path d="${poly(OUT.topaz)}"/>`, '<circle r="46"/>', `<path d="${poly(OUT.amethyst)}"/>`, `<path d="${poly(OUT.ruby)}"/>`, `<path d="${poly(OUT.emerald)}"/>`, '<ellipse rx="41" ry="49"/>'];
   const defs = `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>${GEM.map((f, i) => `<symbol id="gem${i}" viewBox="-52 -52 104 104">${f}</symbol>`).join('')}</defs></svg>`;
   const gem = (c, cls = '') => `<svg class="gem ${cls}" viewBox="-52 -52 104 104" aria-hidden="true"><use href="#gem${c}" x="-52" y="-52" width="104" height="104"/></svg>`;
   const chip = (c, n) => `<svg class="chip" viewBox="-54 -54 108 108" role="img" aria-label="${n} ${G.NAMES[c]}"><g fill="${HUE[c].chip}" ${c === 1 ? 'stroke="#4A5F86" stroke-width="5" paint-order="stroke"' : ''}>${SHAPE[c]}</g><text y="21" text-anchor="middle" fill="${HUE[c].ink}">${n}</text></svg>`;
