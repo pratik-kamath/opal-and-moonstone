@@ -60,7 +60,7 @@
   function lobby() {
     app.innerHTML = `<div class="home"><div class="stack"><h1 style="font-size:3rem">Send the invitation</h1><p>Your partner opens this link in any browser. The game starts when they enter their name.</p><div class="share">${esc(link())}</div>
       <div class="row">${navigator.share ? '<button class="main" data-act="share">Share link</button>' : ''}<button ${navigator.share ? '' : 'class="main"'} data-act="copy">Copy link</button><button class="link" data-act="leave">Back</button></div>
-      <p>${online ? 'Connected. You can close this page and return later.' : 'Connecting…'}</p>${location.protocol === 'file:' ? '<p><b>This page is open from a file on your computer, so the link works only here. Open the web address of the game instead.</b></p>' : ''}</div></div>`;
+      <p>${room.isKept() ? 'Ready. You can close this page and return later.' : 'Connecting. Keep this page open for a moment…'}</p>${location.protocol === 'file:' ? '<p><b>This page is open from a file on your computer, so the link works only here. Open the web address of the game instead.</b></p>' : ''}</div></div>`;
   }
   function waiting() {
     app.innerHTML = `<div class="home"><div class="stack"><h1 style="font-size:3rem">Finding the game</h1><p>${waited ? 'The game has not arrived yet. Ask the person who invited you to open their game page, then stay here.' : 'This takes a few seconds.'}</p><button class="link" data-act="leave">Back</button></div></div>`;
@@ -80,7 +80,7 @@
     } else if (mine) { head = s.phase === 'return' ? 'You hold more than 10. Return some.' : s.phase === 'bird' ? 'More than one bird wants to visit. Choose one.' : `Your turn${s.final ? '. This is your last one!' : ''}`; cls = 'you'; }
     else head = `${esc(other.name)} is thinking${s.final ? ' about the last turn' : ''}…`;
     const now = new Set(s.rows.flat());
-    app.innerHTML = `<div class="table"><header class="top"><h1>Jasmine & Jacaranda</h1>${solo || online ? '' : '<span class="dot">Reconnecting…</span>'}<button class="link" data-act="rules">How to play</button><button class="link" data-act="leave">Leave</button></header>
+    app.innerHTML = `<div class="table"><header class="top"><h1>Jasmine & Jacaranda</h1><span class="dot" id="net"></span><button class="link" data-act="rules">How to play</button><button class="link" data-act="leave">Leave</button></header>
       <div class="status ${cls}" aria-live="polite">${head}<small>${lastMove()}</small>${s.phase === 'over' ? '<button class="main" data-act="again" style="margin-top:8px">Play again</button>' : ''}</div>
       ${person(1 - seat)}
       <div class="birds">${s.birds.map((id) => { const b = G.BIRDS[id]; return `<div class="visitor" aria-label="${b.name}: 3 points">${Art.bird(id)}<div><b>${b.name}, 3 points</b><div class="need">${b.need.map((n, c) => n ? Art.chip(c, n) : '').join('')}</div></div></div>`; }).join('')}</div>
@@ -89,9 +89,15 @@
       <div class="bank" aria-label="Flower piles">${s.bank.map((n, c) => `<button class="pile ${n ? '' : 'none'} ${picked.includes(c) ? 'on' : ''}" data-act="pick" data-id="${c}" data-key="p${c}" ${c === 5 || !play ? 'disabled' : ''} aria-label="${G.NAMES[c]}, ${n} left" title="${G.NAMES[c]}">${Art.flower(c)}<span class="count">${n}</span></button>`).join('')}</div>
       ${person(seat)}</div>`;
     shown = now;
+    netState();
     if (focus) { const el = app.querySelector(`[data-key="${focus}"]`); if (el) el.focus({ preventScroll: true }); }
     $('notes').hidden = solo;
     actionBar();
+  }
+  function netState() {
+    const el = $('net'); if (!el) return;
+    el.textContent = solo ? '' : !online ? 'Reconnecting…' : room.isKept() ? '' : 'Saving…';
+    el.hidden = !el.textContent;
   }
   function actionBar() {
     const s = game(); let h = '';
@@ -184,6 +190,7 @@
         if (m.from !== undefined && m.from !== seat) { const away = Date.now() - peerSeen > 45000; peerSeen = Date.now(); if (away && game()) table(); }
         if (m.t === 'note' && typeof m.text === 'string' && doc && doc.players[m.from]) { addNote(doc.players[m.from].name, m.text.slice(0, 200)); chime(); }
       },
+      onKept() { if (mark !== epoch || seat === null) return; if (game()) netState(); else render(); },
       onStatus(up) { if (mark !== epoch) return; online = up; if (seat !== null && doc) render(); if (up) here(); },
     });
     if (saved) { room.doc = doc = saved; findSeat(); }

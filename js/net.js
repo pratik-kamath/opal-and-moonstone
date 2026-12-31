@@ -1,7 +1,11 @@
 // Online play without a server of our own. Both browsers connect to free public MQTT relays.
 // Everything is encrypted with a key made from the secret code in the link, so relays see only noise.
 (function (root) {
-  const RELAYS = ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt'];
+  // keeps: the relay stores the latest game for someone who connects later. EMQX is quick but does not.
+  const RELAYS = [
+    { url: 'wss://broker.emqx.io:8084/mqtt', keeps: false },
+    { url: 'wss://broker.hivemq.com:8884/mqtt', keeps: true },
+  ];
   const enc = new TextEncoder(), dec = new TextDecoder();
   const join = (...parts) => {
     const out = new Uint8Array(parts.reduce((n, p) => n + p.length, 0)); let i = 0;
@@ -69,8 +73,8 @@
   // A room holds one shared document {v, tag, ...}. The highest version wins; equal versions
   // are settled by tag, so both browsers always agree. Small events (notes, presence) are not kept.
   class Room {
-    constructor(code, { onDoc, onEvent, onStatus }) {
-      Object.assign(this, { code, onDoc, onEvent, onStatus, doc: null, seen: new Set(), relays: [], lastPush: 0 });
+    constructor(code, { onDoc, onEvent, onStatus, onKept }) {
+      Object.assign(this, { code, onDoc, onEvent, onStatus, onKept, kept: null, doc: null, seen: new Set(), relays: [], lastPush: 0 });
       this.start();
     }
     async start() {
@@ -79,23 +83,26 @@
       const base = 'jasmine-jacaranda/' + [...(await hash('room:' + this.code))].slice(0, 16).map((b) => b.toString(16).padStart(2, '0')).join('');
       this.docTopic = base + '/doc'; this.evTopic = base + '/ev';
       if (this.stopped) return;
-      this.relays = RELAYS.map((u) => new Relay(u, [this.docTopic, this.evTopic], (t, d) => this.receive(t, d), (up) => {
+      this.relays = RELAYS.map(({ url, keeps }) => new Relay(url, [this.docTopic, this.evTopic], (t, d) => this.receive(t, d, keeps), (up) => {
         this.onStatus(this.connected());
         if (up) { this.push(); this.event({ t: 'hello', v: this.doc ? this.doc.v : 0 }); }
       }));
       this.beat = setInterval(() => this.relays.forEach((r) => r.ping()), 15000);
     }
+    isKept() { return !!this.doc && this.kept === this.doc.tag; }
     connected() { return this.relays.some((r) => r.up); }
     async seal(obj) {
       const iv = crypto.getRandomValues(new Uint8Array(12));
       return join(iv, new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, this.key, enc.encode(JSON.stringify(obj)))));
     }
-    async receive(topic, data) {
+    async receive(topic, data, keeps) {
       let m;
       try { m = JSON.parse(dec.decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: data.slice(0, 12) }, this.key, data.slice(12)))); } catch { return; }
       if (topic === this.docTopic) {
         if (this.newer(m)) { this.doc = m; this.onDoc(m); }
-        else if (this.doc && m.v < this.doc.v) this.pushSoon();
+        else if (m.v < this.doc.v) this.pushSoon();
+        // Relays echo our own message back, which proves that it arrived.
+        if (keeps && m.tag === this.doc.tag && this.kept !== m.tag) { this.kept = m.tag; this.onKept(); }
         return;
       }
       if (this.seen.has(m.id)) return;
