@@ -33,7 +33,7 @@
       <div class="who"><h2>${esc(p.name)}</h2>${me ? `<span class="dot on">You</span>` : `<span class="dot ${here ? 'on' : ''}">${solo ? 'Computer' : here ? 'Here now' : 'Away'}</span>`}<span class="score">${G.points(p)} <small>of ${G.WIN}</small></span></div>
       <div class="hold">${[0, 1, 2, 3, 4, 5].map((c) => `<div>${c < 5 ? `<span class="own ${b[c] ? '' : 'zero'}" style="background:${Art.HUE[c].chip};color:${Art.HUE[c].ink};${c === 1 ? 'box-shadow:inset 0 0 0 1px #4A5F86' : ''}" title="${G.NAMES[c]} stamps">${b[c]}</span>` : `<span class="own" title="Gems held">${total}/10</span>`}
         <span class="${p.tokens[c] ? '' : 'zero'}" title="${G.NAMES[c]} held">${Art.chip(c, p.tokens[c]).replace('class="chip"', `class="chip ${p.tokens[c] ? '' : 'zero'}"`)}</span></div>`).join('')}</div>
-      ${p.saved.length || p.birds.length ? `<div class="keep">${p.birds.map((id) => `<span title="${G.BIRDS[id].name}, 3 points">${Art.bird(id)}</span>`).join('')}${saved}</div>` : ''}</section>`;
+      ${p.saved.length || p.birds.length ? `<div class="keep">${p.birds.map((id) => `<span title="${G.BIRDS[id].name}, 3 points">${Art.collector(id)}</span>`).join('')}${saved}</div>` : ''}</section>`;
   }
   function lastMove() {
     const s = game(), l = s.last;
@@ -48,7 +48,7 @@
   // ---------- screens ----------
   function home(joining) {
     const last = store.get('last'), practice = store.get('practice');
-    app.innerHTML = `<div class="home"><div><h1>Opal & Moonstone</h1><p class="lead">Treasure by post, for two. Collect gems, buy stamps, and tempt the birds. The first to 15 points wins.</p></div>
+    app.innerHTML = `<div class="home"><div><h1>Opal & Moonstone</h1><p class="lead">Treasure by post, for two. Collect gems, buy stamps, and impress The Collectors. The first to 15 points wins.</p></div>
       <div class="fan" aria-hidden="true">${[70, 42, 13].map((id) => `<div class="slot">${stamp(id, '')}</div>`).join('')}</div>
       <form id="start"><label>Your name<input id="name" maxlength="18" required value="${esc(store.get('name') || '')}"></label>
         <button class="main">${joining ? 'Join the game' : 'Start a game for two'}</button>
@@ -77,13 +77,13 @@
     if (s.phase === 'over') {
       const [a, b] = [G.points(me), G.points(other)];
       head = s.winner === 'tie' ? `A tie, ${a} points each.` : s.winner === seat ? `You win, ${a} to ${b}!` : `${esc(other.name)} wins, ${b} to ${a}.`; cls = 'you';
-    } else if (mine) { head = s.phase === 'return' ? 'You hold more than 10. Return some.' : s.phase === 'bird' ? 'More than one bird wants to visit. Choose one.' : `Your turn${s.final ? '. This is your last one!' : ''}`; cls = 'you'; }
+    } else if (mine) { head = s.phase === 'return' ? 'You hold more than 10. Return some.' : s.phase === 'bird' ? 'More than one collector wants to visit. Choose one.' : `Your turn${s.final ? '. This is your last one!' : ''}`; cls = 'you'; }
     else head = `${esc(other.name)} is thinking${s.final ? ' about the last turn' : ''}…`;
     const now = new Set(s.rows.flat());
     app.innerHTML = `<div class="table"><header class="top"><h1>Opal & Moonstone</h1><span class="dot" id="net"></span><button class="link" data-act="rules">How to play</button><button class="link" data-act="leave">Leave</button></header>
       <div class="status ${cls}" aria-live="polite">${head}<small>${lastMove()}</small>${s.phase === 'over' ? '<button class="main" data-act="again" style="margin-top:8px">Play again</button>' : ''}</div>
       ${person(1 - seat)}
-      <div class="birds">${s.birds.map((id) => { const b = G.BIRDS[id]; return `<div class="visitor" aria-label="${b.name}: 3 points">${Art.bird(id)}<div><b>${b.name}, 3 points</b><div class="need">${b.need.map((n, c) => n ? Art.chip(c, n) : '').join('')}</div></div></div>`; }).join('')}</div>
+      <div class="birds">${s.birds.map((id) => { const b = G.BIRDS[id]; return `<div class="visitor" aria-label="${b.name}: 3 points">${Art.collector(id)}<div><b>${b.name}, 3 points</b><div class="need">${b.need.map((n, c) => n ? Art.chip(c, n) : '').join('')}</div></div></div>`; }).join('')}</div>
       <div class="board">${[2, 1, 0].map((t) => `<div class="line">${s.decks[t].length ? `<div class="slot"><button class="stamp back" data-act="deck" data-id="${t}" data-key="d${t}" aria-label="Face-down pile ${t + 1}, ${s.decks[t].length} left"><span class="face"><b>${t + 1}</b><span>${s.decks[t].length} left</span></span></button></div>` : '<div class="empty"></div>'}
         ${s.rows[t].map((id) => id === null ? '<div class="empty"></div>' : `<div class="slot ${play && G.payment(me, id) ? 'can' : ''} ${shown.size && !shown.has(id) ? 'new' : ''}">${stamp(id)}</div>`).join('')}</div>`).join('')}</div>
       <div class="bank" aria-label="Gem piles">${s.bank.map((n, c) => `<button class="pile ${n ? '' : 'none'} ${picked.includes(c) ? 'on' : ''}" data-act="pick" data-id="${c}" data-key="p${c}" ${c === 5 || !play ? 'disabled' : ''} aria-label="${G.NAMES[c]}, ${n} left" title="${G.NAMES[c]}">${Art.gem(c)}<span class="count">${n}</span></button>`).join('')}</div>
@@ -138,7 +138,7 @@
   }
   function rules() {
     sheet.innerHTML = `<div class="rules"><h2>On your turn, do one thing</h2><ul><li>Take 3 different gems.</li><li>Take 2 of the same gem, if that pile has 4 or more.</li><li>Buy a stamp. Tap it to see the price.</li><li>Save a stamp for later and take 1 opal. You can hold 3 saved stamps.</li></ul>
-      <h2>Good to know</h2><ul><li>Each stamp you own makes later stamps 1 gem cheaper, in the colour at its top right.</li><li>Opal replaces any gem.</li><li>In each player's panel, the top row counts stamps and the lower row counts gems.</li><li>You can hold 10 gems in total, opals included. Return the extra ones.</li><li>A bird visits when your stamps, not your gems, match its needs. It gives 3 points. One bird can visit per turn.</li><li>When someone reaches 15 points, finish the round so both had the same number of turns. The higher score wins. If it is a tie, fewer stamps wins.</li><li>A violet edge marks each stamp you can buy now.</li></ul><button class="main" data-act="close">Close</button></div>`;
+      <h2>Good to know</h2><ul><li>Each stamp you own makes later stamps 1 gem cheaper, in the colour at its top right.</li><li>Opal replaces any gem.</li><li>In each player's panel, the top row counts stamps and the lower row counts gems.</li><li>You can hold 10 gems in total, opals included. Return the extra ones.</li><li>A collector visits when your stamps, not your gems, match its needs. It gives 3 points. One collector can visit per turn.</li><li>When someone reaches 15 points, finish the round so both had the same number of turns. The higher score wins. If it is a tie, fewer stamps wins.</li><li>A violet edge marks each stamp you can buy now.</li></ul><button class="main" data-act="close">Close</button></div>`;
     sheet.showModal();
   }
 
@@ -173,7 +173,7 @@
   }
   function practice() {
     leaveRoom(); solo = true; seat = 0;
-    doc = store.get('practice') || { game: G.newGame([{ id: myId, name: store.get('name') || 'You' }, { id: 'computer', name: 'Postmaster' }]) };
+    doc = store.get('practice') || { game: G.newGame([{ id: myId, name: store.get('name') || 'You' }, { id: 'computer', name: 'Magpie' }]) };
     changed(); computer();
   }
   function findSeat() {

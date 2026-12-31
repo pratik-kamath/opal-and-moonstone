@@ -19,7 +19,9 @@
     }
   }));
 
-  const BIRD_NAMES = ['Peacock', 'Kookaburra', 'Kingfisher', 'Rainbow lorikeet', 'Hoopoe', 'Fairy-wren', 'Bulbul', 'Galah', 'Parakeet', 'Sunbird'];
+  // The visitors are The Collectors. Code and saved games still call them birds, so that games
+  // started before the change can continue.
+  const BIRD_NAMES = ['Kite maker', 'Lighthouse keeper', 'Ferry captain', 'Tea grower', 'Opal miner', 'Beekeeper', 'Night-train postmaster', 'Surf lifesaver', 'Block printer', 'Stepwell guide'];
   const BIRDS = BIRD_NAMES.map((name, id) => {
     const rel = id < 5 ? [3, 3, 2, 0, 0] : [4, 0, 3, 1, 0], need = [0, 0, 0, 0, 0];
     rel.forEach((n, i) => { need[(id + i) % 5] = n; });
@@ -126,7 +128,7 @@
       return s;
     }
     if (a.t === 'bird') {
-      need(s.phase === 'bird' && waitingBirds(s, p).includes(a.id), 'That bird cannot visit now.');
+      need(s.phase === 'bird' && waitingBirds(s, p).includes(a.id), 'That collector cannot visit now.');
       welcome(s, a.id);
       return s;
     }
